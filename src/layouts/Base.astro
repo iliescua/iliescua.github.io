@@ -1,0 +1,78 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import VisitLog from '../components/VisitLog';
+import { site } from '../data/site';
+import { THEME_STORAGE_KEY } from '../lib/theme';
+
+interface Props {
+  /** Page title. The home page passes none and gets the site title. */
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title}, ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f4f6f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1a2e" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- The hero name is set in Archivo, so fetch it before the stylesheet asks. -->
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+
+    <!--
+      Runs before first paint, so a remembered theme never flashes the other one.
+      The router replaces <html>'s attributes with the next page's on every
+      navigation, so the choice is copied onto the incoming page before the swap.
+    -->
+    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+      const root = document.documentElement;
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored === 'day' || stored === 'night') root.dataset.theme = stored;
+      } catch {
+        // Storage blocked: follow the system setting.
+      }
+      document.addEventListener('astro:before-swap', (event) => {
+        const theme = document.documentElement.dataset.theme;
+        if (theme) event.newDocument.documentElement.dataset.theme = theme;
+      });
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+    <VisitLog client:load transition:persist="visit-log" />
+    <script>
+      import '../scripts/visit-events';
+    </script>
+  </body>
+</html>

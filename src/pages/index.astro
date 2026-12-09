@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro';
+import ContourField from '../components/ContourField';
+import CopyEmail from '../components/CopyEmail';
+import StackLayers from '../components/StackLayers';
+import LiveTailPanel from '../components/LiveTailPanel.astro';
+import ExchangePanel from '../components/ExchangePanel.astro';
+import { site } from '../data/site';
+import { earlier, featured } from '../data/work';
+import { layers } from '../data/layers';
+
+const { nimtrace, groundwork } = featured;
+
+const roles = [
+  { year: 2026, title: 'Senior Software Engineer', current: true },
+  { year: 2024, title: 'Software Engineer II', current: false },
+  { year: 2022, title: 'Software Engineer I', current: false },
+];
+---
+
+<Base>
+  <section class="hero" aria-labelledby="hero-name" data-contour-host>
+    <ContourField client:load />
+    <div class="container hero__inner">
+      <div class="hero__text">
+        <h1 class="hero__name" id="hero-name">
+          <span class="mask"><span class="rise" style="animation-delay: 0.05s">Andrew</span></span><br /><span
+            class="mask"><span class="rise" style="animation-delay: 0.16s">Iliescu</span></span
+          >
+        </h1>
+        <p class="hero__intro fade" style="animation-delay: 0.4s">
+          Senior software engineer. I build web apps and the APIs behind them for commercial aviation at
+          Astronautics, and tools for other engineers on my own time.
+        </p>
+        <div class="hero__actions fade" style="animation-delay: 0.5s">
+          <CopyEmail client:load email={site.email} icon />
+          <a href={site.github}>GitHub</a>
+          <a href={site.linkedin}>LinkedIn</a>
+          <a href={site.resume}>Résumé (PDF)</a>
+        </div>
+      </div>
+      <div class="hero__photo unveil" role="img" aria-label="Photo placeholder">[Your photo]</div>
+    </div>
+  </section>
+
+  <div class="container">
+    <section id="work" class="home-section" aria-labelledby="work-title">
+      <h2 class="section-title" id="work-title">Selected work</h2>
+
+      <article class="feature reveal">
+        <div class="feature__text">
+          <p class="feature__meta">{nimtrace.meta}</p>
+          <h3 class="feature__title" transition:name="title-nimtrace">
+            <a class="feature__link" href="/work/nimtrace">{nimtrace.name}</a>
+          </h3>
+          <p class="feature__summary">{nimtrace.summary}</p>
+          <p class="feature__tech">{nimtrace.tech}</p>
+          <p class="feature__cta" aria-hidden="true"><span class="more">{nimtrace.cta}</span></p>
+        </div>
+        <LiveTailPanel animated transition:name="preview-nimtrace" />
+      </article>
+
+      <article class="feature feature--reversed reveal">
+        <div class="feature__text">
+          <p class="feature__meta">{groundwork.meta}</p>
+          <h3 class="feature__title" transition:name="title-groundwork">
+            <a class="feature__link" href="/work/groundwork">{groundwork.name}</a>
+          </h3>
+          <p class="feature__summary">{groundwork.summary}</p>
+          <p class="feature__tech">{groundwork.tech}</p>
+          <p class="feature__cta" aria-hidden="true"><span class="more">{groundwork.cta}</span></p>
+        </div>
+        <ExchangePanel animated transition:name="preview-groundwork" />
+      </article>
+
+      <h3 class="earlier__title">Earlier work</h3>
+      <ul class="earlier">
+        {
+          earlier.map((work) => (
+            <li class="entry reveal">
+              <p class="entry__meta">{work.meta}</p>
+              <h4 class="entry__title">
+                <a class="entry__link" href={work.href}>
+                  {work.name}
+                </a>
+              </h4>
+              <p class="entry__summary">{work.summary}</p>
+              <span class="more" aria-hidden="true">
+                View source
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="stack" class="home-section" aria-labelledby="stack-title">
+      <h2 class="section-title" id="stack-title">All the way down</h2>
+      <p class="stack__intro">
+        I work across the whole stack, from the interface people click down to the hardware it runs on. Select a layer
+        to see what I've built at each level.
+      </p>
+      <StackLayers client:visible layers={layers} />
+    </section>
+
+    <section id="experience" class="home-section" aria-labelledby="experience-title">
+      <h2 class="section-title" id="experience-title">Experience</h2>
+      <div class="experience reveal">
+        <div class="experience__employer">
+          <h3 class="experience__name">Astronautics Corporation of America</h3>
+          <p class="experience__what">Software for commercial aviation, 2022 to now</p>
+          <div class="roles">
+            <div class="roles__rail" aria-hidden="true"><div class="roles__fill"></div></div>
+            <ol>
+              {
+                roles.map((role) => (
+                  <li class:list={{ roles__current: role.current }}>
+                    <span class="roles__year">{role.year}</span>
+                    {role.current ? <b>{role.title}</b> : role.title}
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+        </div>
+        <div class="experience__detail">
+          <p>
+            I design, build and maintain 7+ APIs and backend services for aircraft data configuration, along with the
+            React and TypeScript apps people use to work with them.
+          </p>
+          <ul>
+            <li>
+              Led a redesign of our backend APIs that separates HTTP transport, business logic and persistence, so each
+              layer can be tested on its own.
+            </li>
+            <li>
+              Designed a shared error-handling framework that keeps sensitive details out of client responses and full
+              context in the logs. Both patterns now run in 12+ services.
+            </li>
+            <li>
+              Cut a computational workflow from <span class="placeholder">[BEFORE]</span> to <span class="placeholder"
+                >[AFTER]</span
+              > by running it multithreaded.
+            </li>
+            <li>Lead technical design for features in a 12 to 15 person team, and mentor engineers and interns.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="home-section" aria-labelledby="about-title">
+      <h2 class="section-title" id="about-title">About</h2>
+      <div class="about reveal">
+        <p class="about__text">
+          I studied computer engineering at the Milwaukee School of Engineering, which is where the earlier work and the
+          bottom of the stack above come from, and graduated with honors in 2021. Away from work I like traveling and
+          hiking. <span class="placeholder">[Anything else you want people to know about you.]</span>
+        </p>
+        <dl class="facts">
+          <dt>Education</dt>
+          <dd>B.S. Computer Engineering, MSOE, 2021, with honors</dd>
+          <dt>Minors</dt>
+          <dd>Mathematics, business administration</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="contact" class="contact reveal" aria-labelledby="contact-title">
+      <h2 class="contact__title" id="contact-title">Get in touch</h2>
+      <p class="contact__text">
+        Email is the fastest way to reach me. I'm also on <a href={site.linkedin}>LinkedIn</a> and <a href={site.github}
+          >GitHub</a
+        >.
+      </p>
+      <CopyEmail client:visible email={site.email} />
+    </section>
+  </div>
+</Base>

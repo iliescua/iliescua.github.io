@@ -1,0 +1,10 @@
+---
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="container site-footer">
+  <span>{site.name}, {year}</span>
+  <span>Built with Astro, React and TypeScript. <a href="/colophon">How this site is built</a></span>
+</footer>

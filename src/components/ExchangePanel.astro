@@ -1,0 +1,46 @@
+---
+/**
+ * An exchange with Claude Code running groundwork, taken from groundwork's
+ * README. With `animated`, lines slide in as the panel scrolls into view.
+ */
+interface Props {
+  animated?: boolean;
+  class?: string;
+}
+
+// Anything else, such as the router's transition attributes, lands on the panel.
+const { animated = false, class: className = '', ...rest } = Astro.props;
+
+const lines = [
+  { who: 'You', text: 'the retry backoff resets on every error, that looks wrong' },
+  {
+    who: 'Claude',
+    text: 'Current behaviour: backoff resets in the error handler. It was added in the commit that fixed a thundering-herd incident, so the reset looks deliberate rather than accidental.',
+  },
+  {
+    text: 'The gap: against an endpoint that fails intermittently, backoff never grows, so a partial outage turns into a self-inflicted full one.',
+  },
+  { text: 'Proposed: keep the reset on success, not on error, and add a ceiling.' },
+];
+---
+
+<div class:list={['preview', className]} aria-hidden="true" {...rest}>
+  <div class="preview__head">
+    <span><b>Claude Code</b>with groundwork</span>
+  </div>
+  <div class="exchange code">
+    {
+      lines.map((line, i) => (
+        <p
+          class:list={[{ tl: animated, soft: !line.who }]}
+          style={animated ? `animation-range: cover ${8 + i * 6}% cover ${16 + i * 6}%` : undefined}
+        >
+          {line.who && (
+            <span class:list={['exchange__who', line.who === 'You' ? 'level-info' : 'level-error']}>{line.who}</span>
+          )}
+          {line.text}
+        </p>
+      ))
+    }
+  </div>
+</div>

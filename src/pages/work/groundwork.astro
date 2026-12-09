@@ -1,0 +1,105 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import ExchangePanel from '../../components/ExchangePanel.astro';
+
+const repo = 'https://github.com/iliescua/groundwork';
+
+const skills = [
+  {
+    name: 'design-discipline',
+    when: 'Loads on its own when a change is proposed.',
+    what: 'Instead of a patch, you get a proposal: what is there and why, what a user actually experiences, what comparable systems do, the design, and what was rejected.',
+  },
+  {
+    name: 'project-setup',
+    when: 'Run by hand, because it writes files.',
+    what: "Explores the repo, interviews you for what it could not find, checks your answers against the code, and writes the project's Claude configuration. It verifies rather than transcribes: if you say tests run through make test and there is no such target, it says so.",
+  },
+  {
+    name: 'handoff',
+    when: 'Loads on its own when work spans sessions.',
+    what: 'Keeps one note per task: goal, scope, decisions with their reasons, the next action, and the check that proves it done. A fresh session picks up from the note instead of re-deciding.',
+  },
+  {
+    name: 'memory-review',
+    when: 'Run by hand, because it proposes deletions.',
+    what: "Sorts the assistant's machine-local notes into promote, re-route, delete or leave, so knowledge worth keeping moves into the repository.",
+  },
+  {
+    name: 'add-comments',
+    when: 'Loads on its own when asked to document a file.',
+    what: 'Writes comments that explain why rather than what, and fixes stale ones, since a wrong comment is worse than a missing one.',
+  },
+];
+---
+
+<CaseStudy slug="groundwork">
+  <p slot="links" class="page-head__links"><a href={repo}>View groundwork on GitHub</a></p>
+  <ExchangePanel slot="preview" transition:name="preview-groundwork" />
+
+  <h2>Why I built it</h2>
+  <p>
+    groundwork puts the way I want engineering work done in one place, so every project starts with it instead of
+    being told again: understand the code before changing it, agree a design before writing one, and show evidence
+    before calling anything done.
+  </p>
+
+  <h2>Two parts, two delivery mechanisms</h2>
+  <ul>
+    <li>
+      <b>A working agreement</b> that loads in every session, in every project, on every machine. It sets the stance:
+      check claims against the code, discuss before changing, never call something done without evidence.
+    </li>
+    <li>
+      <b>A plugin</b> of skills and a hook that cost nothing until they are needed.
+    </li>
+  </ul>
+  <p>
+    They ship separately because a Claude Code plugin cannot ship a CLAUDE.md. The agreement is pulled in with one
+    import line in the user's own CLAUDE.md, and the plugin installs from the repository as a marketplace.
+  </p>
+
+  <h2>The skills</h2>
+  {
+    skills.map((skill) => (
+      <>
+        <h3>
+          <code>{skill.name}</code>
+        </h3>
+        <p class="muted">{skill.when}</p>
+        <p>{skill.what}</p>
+      </>
+    ))
+  }
+
+  <h2>A limit that holds itself</h2>
+  <p>
+    A size limit written inside a document does not hold. A roadmap that says "cut to 300 lines, keep it there" has no
+    way to stop itself reaching 700. So groundwork enforces the limit at the moment of the write instead: after any edit, a
+    hook checks the file and, if it is over, tells the assistant what to trim.
+  </p>
+  <ul>
+    <li><code>CLAUDE.md</code>: 200 lines</li>
+    <li>A roadmap: 200 lines</li>
+    <li>A handoff note: 120 lines</li>
+  </ul>
+  <p>
+    It warns rather than blocks, because crossing a line count is a prompt to trim, not an error. And it contains no
+    judgment call, which is what lets it be a hook at all.
+  </p>
+
+  <h2>What it changes</h2>
+  <p>A full exchange from the README, with design-discipline loaded:</p>
+  <pre><code>You:     the retry backoff resets on every error, that looks wrong
+Claude:  Current behaviour: backoff resets in the error handler. It was added
+         in the commit that fixed a thundering-herd incident, so the reset
+         looks deliberate rather than accidental.
+         The gap: against an endpoint that fails intermittently, backoff never
+         grows, so a partial outage turns into a self-inflicted full one.
+         What peers do: [names what it read] both cap total elapsed time
+         rather than resetting per attempt.
+         Proposed: keep the reset on success, not on error, and add a ceiling.
+         Rejected: removing the reset entirely, which reopens the original bug.
+         Verified by: the existing backoff test plus one for the flapping case.
+You:     agreed, do it</code></pre>
+</CaseStudy>

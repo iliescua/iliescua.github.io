@@ -1,0 +1,37 @@
+name: Deploy to GitHub Pages
+
+# Run by hand from the Actions tab. Deploying on every push to main would put
+# placeholder content in public while the site is still being built; add a push
+# trigger once the launch content is in.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time. A newer run waits for the one in progress to finish
+# instead of cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Runs the package's build script, which type-checks with astro check
+      # before building, so a type error stops the deploy here.
+      - uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

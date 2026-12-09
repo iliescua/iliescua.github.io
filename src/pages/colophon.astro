@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base title="How this site is built" description="How Andrew Iliescu's site is built: Astro, React and TypeScript, with no tracking.">
+  <div class="container">
+    <header class="page-head">
+      <a class="back-link" href="/">Back to the home page</a>
+      <h1 class="page-title" style="margin-top: 32px">How this site is built</h1>
+      <p class="page-head__summary">
+        Static HTML from Astro, with React only where something on the page responds to you. The source is
+        <a href={site.source}>on GitHub</a>.
+      </p>
+    </header>
+
+    <article class="prose">
+      <h2>HTML first</h2>
+      <p>
+        Every page is built ahead of time into plain HTML, so the text arrives complete and readable before any script
+        runs. Five pieces are React components that load their own small bundle:
+      </p>
+      <ul>
+        <li>the theme switch in the header</li>
+        <li>the contour lines behind the hero</li>
+        <li>the layer picker in "All the way down"</li>
+        <li>the copy email buttons</li>
+        <li>"Your visit, logged", in the corner</li>
+      </ul>
+
+      <h2>The contour lines</h2>
+      <p>
+        The hero draws a topographic map of terrain that slowly shifts. The terrain is a height field made of
+        overlapping sine waves, sampled on a 12-pixel grid, and the lines are traced through it with marching squares:
+        each grid cell looks at which of its corners sit above a given height and draws the matching line segment across
+        it. Your pointer raises a hill that eases in and out. The animation stops when the hero is off screen or the tab
+        is hidden.
+      </p>
+
+      <h2>Day and night</h2>
+      <p>
+        Every colour is defined once for both themes with CSS <code>light-dark()</code>. The site follows your system
+        setting until you choose; your choice is kept in this browser and applied before the page first paints, so it
+        never flashes the other theme. The switch uses the View Transitions API to reveal the new theme as a circle
+        growing from the button.
+      </p>
+
+      <h2>Motion</h2>
+      <p>
+        Sections, log lines and the rock strata animate as you scroll using CSS scroll-driven animations, with no
+        JavaScript. Browsers without them show everything at rest. Moving between a project and its page uses Astro's
+        router, which carries the project's title and preview across. If your system asks for reduced motion, all of
+        it turns off and the contour lines hold still.
+      </p>
+
+      <h2>Accessibility</h2>
+      <p>
+        Everything works from the keyboard. The layer picker is a radio group: arrow keys move between layers, Home and
+        End jump to the ends. Colours meet WCAG AA contrast in both themes.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        No analytics, no cookies, and no requests to anyone else: the font, Archivo, is served from this site rather
+        than from Google. "Your visit, logged" is kept in your browser's memory for this visit and is gone when you
+        close the tab.
+      </p>
+    </article>
+  </div>
+</Base>

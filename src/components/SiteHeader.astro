@@ -1,0 +1,24 @@
+---
+import ThemeToggle from './ThemeToggle';
+import { sections, site } from '../data/site';
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="/" class="site-header__name">{site.name}</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        {
+          sections.map(({ id, label }) => (
+            <li>
+              <a href={`/#${id}`}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="site-header__theme">
+      <ThemeToggle client:load />
+    </div>
+  </div>
+</header>

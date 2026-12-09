@@ -1,0 +1,28 @@
+---
+import Base from './Base.astro';
+import { featured, type FeaturedWork } from '../data/work';
+
+interface Props {
+  slug: FeaturedWork['slug'];
+}
+
+const work = featured[Astro.props.slug];
+---
+
+<Base title={work.name} description={work.summary}>
+  <div class="container">
+    <header class="page-head">
+      <a class="back-link" href="/#work">Back to all work</a>
+      <p class="page-head__meta">{work.meta}</p>
+      <h1 class="page-title" transition:name={`title-${work.slug}`}>{work.name}</h1>
+      <p class="page-head__summary">{work.summary}</p>
+      <p class="page-head__tech">{work.tech}</p>
+      <slot name="links" />
+      <!-- The page passes its panel with the same transition:name as on the home page, so it morphs into place. -->
+      <slot name="preview" />
+    </header>
+    <article class="prose">
+      <slot />
+    </article>
+  </div>
+</Base>
