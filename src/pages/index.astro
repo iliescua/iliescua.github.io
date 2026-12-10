@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ContourField from '../components/ContourField';
 import CopyEmail from '../components/CopyEmail';
@@ -8,6 +9,7 @@ import ExchangePanel from '../components/ExchangePanel.astro';
 import { site } from '../data/site';
 import { earlier, featured } from '../data/work';
 import { layers } from '../data/layers';
+import portrait from '../assets/portrait.jpg';
 
 const { nimtrace, groundwork } = featured;
 
@@ -29,8 +31,9 @@ const roles = [
           >
         </h1>
         <p class="hero__intro fade" style="animation-delay: 0.4s">
-          Senior software engineer. I build web apps and the APIs behind them for commercial aviation at
-          Astronautics, and tools for other engineers on my own time.
+          I'm a software engineer who likes understanding a system all the way down, from the screen someone clicks
+          on to the hardware it runs on. By day I build web apps and APIs for commercial aviation at Astronautics,
+          and in my spare time I build tools for other engineers.
         </p>
         <div class="hero__actions fade" style="animation-delay: 0.5s">
           <CopyEmail client:load email={site.email} icon />
@@ -39,13 +42,22 @@ const roles = [
           <a href={site.resume}>Résumé (PDF)</a>
         </div>
       </div>
-      <div class="hero__photo unveil" role="img" aria-label="Photo placeholder">[Your photo]</div>
+      <Image
+        src={portrait}
+        alt="Andrew Iliescu"
+        class="hero__photo unveil"
+        widths={[280, 560, 840]}
+        sizes="280px"
+        loading="eager"
+        fetchpriority="high"
+      />
     </div>
   </section>
 
   <div class="container">
     <section id="work" class="home-section" aria-labelledby="work-title">
       <h2 class="section-title" id="work-title">Selected work</h2>
+      <p class="section-intro">A couple of things I've been building lately, and a few favorites from school.</p>
 
       <article class="feature reveal">
         <div class="feature__text">
@@ -96,9 +108,9 @@ const roles = [
 
     <section id="stack" class="home-section" aria-labelledby="stack-title">
       <h2 class="section-title" id="stack-title">All the way down</h2>
-      <p class="stack__intro">
-        I work across the whole stack, from the interface people click down to the hardware it runs on. Select a layer
-        to see what I've built at each level.
+      <p class="section-intro">
+        I like working at every level of a system, from the screen people use down to the hardware underneath. Pick a
+        layer to see what I've built there.
       </p>
       <StackLayers client:visible layers={layers} />
     </section>
@@ -125,24 +137,28 @@ const roles = [
         </div>
         <div class="experience__detail">
           <p>
-            I design, build and maintain 7+ APIs and backend services for aircraft data configuration, along with the
-            React and TypeScript apps people use to work with them.
+            At Astronautics I work across five repositories covering frontend, backend and DevOps for commercial aviation
+            software, in Go, React, TypeScript and PostgreSQL. A few highlights:
           </p>
           <ul>
             <li>
-              Led a redesign of our backend APIs that separates HTTP transport, business logic and persistence, so each
-              layer can be tested on its own.
+              Led a redesign of our backend APIs that separates HTTP transport, business logic and persistence, making
+              services easier to test and maintain.
             </li>
             <li>
-              Designed a shared error-handling framework that keeps sensitive details out of client responses and full
-              context in the logs. Both patterns now run in 12+ services.
+              Designed and built a shared error-handling framework that returns consistent errors without exposing
+              sensitive data, and logs the full details for debugging. I then did most of the work moving three APIs onto
+              it.
             </li>
+            <li>Cut a processing job from 20 minutes to under 2 by making it multithreaded.</li>
             <li>
-              Cut a computational workflow from <span class="placeholder">[BEFORE]</span> to <span class="placeholder"
-                >[AFTER]</span
-              > by running it multithreaded.
+              Design and build features from customer requirements and write the user stories, working with a 15-person
+              team of developers, managers and verification engineers to deliver them.
             </li>
-            <li>Lead technical design for features in a 12 to 15 person team, and mentor engineers and interns.</li>
+            <li>Mentored an intern, helped onboard new engineers, and wrote architecture documentation.</li>
+            <li>
+              Recognized by management for adopting AI-assisted development tools to improve code quality, inside our existing review and verification process. It's the same idea behind <a href="/work/groundwork">groundwork</a>.
+            </li>
           </ul>
         </div>
       </div>
@@ -151,11 +167,18 @@ const roles = [
     <section id="about" class="home-section" aria-labelledby="about-title">
       <h2 class="section-title" id="about-title">About</h2>
       <div class="about reveal">
-        <p class="about__text">
-          I studied computer engineering at the Milwaukee School of Engineering, which is where the earlier work and the
-          bottom of the stack above come from, and graduated with honors in 2021. Away from work I like traveling and
-          hiking. <span class="placeholder">[Anything else you want people to know about you.]</span>
-        </p>
+        <div class="about__text">
+          <p>
+            I studied computer engineering at the Milwaukee School of Engineering and graduated with honors in 2021,
+            with minors in math and business. School is where I started at the bottom of the stack, designing a
+            processor in VHDL and programming microcontrollers. Wanting to know what's happening underneath has stuck
+            with me ever since, and it's a big part of why I enjoy full-stack work.
+          </p>
+          <p>
+            Away from the keyboard, I'm usually reading, mostly fantasy and science fiction. I also love to travel and
+            get outside, and two of my favorite recent trips were hiking the Grand Canyon and Yosemite.
+          </p>
+        </div>
         <dl class="facts">
           <dt>Education</dt>
           <dd>B.S. Computer Engineering, MSOE, 2021, with honors</dd>
@@ -166,11 +189,10 @@ const roles = [
     </section>
 
     <section id="contact" class="contact reveal" aria-labelledby="contact-title">
-      <h2 class="contact__title" id="contact-title">Get in touch</h2>
+      <h2 class="contact__title" id="contact-title">Say hello</h2>
       <p class="contact__text">
-        Email is the fastest way to reach me. I'm also on <a href={site.linkedin}>LinkedIn</a> and <a href={site.github}
-          >GitHub</a
-        >.
+        Whether you're hiring or just want to talk about something on this page, I'd be glad to hear from you. Email
+        reaches me fastest, and I'm also on <a href={site.linkedin}>LinkedIn</a> and <a href={site.github}>GitHub</a>.
       </p>
       <CopyEmail client:visible email={site.email} />
     </section>

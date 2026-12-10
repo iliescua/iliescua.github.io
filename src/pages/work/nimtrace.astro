@@ -1,38 +1,44 @@
 ---
+import { Image } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import LiveTailPanel from '../../components/LiveTailPanel.astro';
+import logsShot from '../../assets/nimtrace-logs.png';
 ---
 
 <CaseStudy slug="nimtrace">
   <p slot="links" class="page-head__links muted">
-    Not launched yet, and the code is private, so this page shows how it works instead of linking to it.
+    It hasn't launched yet and the code is private, so instead of a link, here's a look at how it works.
   </p>
   <LiveTailPanel slot="preview" transition:name="preview-nimtrace" />
 
   <h2>Why I built it</h2>
-  <p class="placeholder">[Why you built NimTrace: the problem you wanted solved, and who it is for.]</p>
+  <p>
+    I wanted a logging system that anyone could pick up and set up without much effort. Once it's running, monitoring
+    should be one less thing to worry about.
+  </p>
 
   <h2>What it is</h2>
-  <p>Three pieces, all built by me:</p>
+  <p>NimTrace has three parts, and I've built all of them:</p>
   <ul>
     <li>
-      <b>The API</b>, in Go: teams and roles, projects and environments, API keys, log ingest, search and live tail,
-      and plans with limits. 115 operations, all documented in an OpenAPI spec.
+      <b>The API</b> is written in Go and covers teams and roles, projects and environments, API keys, log ingest,
+      search, live tail, and plans with limits. All 115 operations are documented in an OpenAPI spec.
     </li>
     <li>
-      <b>The dashboard</b>, in React 19 with TanStack Router and Query, Tailwind and shadcn/ui. Its request and
-      response types are generated from the API's spec, so an API change breaks the build instead of the page.
+      <b>The dashboard</b> is built with React 19, TanStack Router and Query, Tailwind and shadcn/ui. Its request
+      and response types are generated from the API's spec, so if the API changes, the build breaks before a page
+      does.
     </li>
     <li>
-      <b>The Go SDK</b>, a handler for Go's standard <code>log/slog</code> package. A service keeps logging the way it
-      already does, and the handler batches the records and ships them to NimTrace.
+      <b>The Go SDK</b> is a handler for Go's standard <code>log/slog</code> package. A service keeps logging exactly
+      as it already does, and the handler batches the records and sends them to NimTrace.
     </li>
   </ul>
 
   <h2>How a log gets in</h2>
   <p>
-    Ingest is the path every customer depends on, so each step runs in a deliberate order, and each one answers a
-    specific way ingest can go wrong.
+    Ingest is the one path every customer depends on, so the order things happen in matters. Each step guards
+    against a specific way it could go wrong:
   </p>
   <ol class="steps">
     <li>
@@ -40,14 +46,14 @@ import LiveTailPanel from '../../components/LiveTailPanel.astro';
       rather than per server.
     </li>
     <li>
-      <b>Honour the Idempotency-Key.</b> A client that retries a request it never heard back from gets the first
+      <b>Honor the Idempotency-Key.</b> A client that retries a request it never heard back from gets the first
       result, instead of the logs being stored twice. The handler's 75-second timeout sits under the 90-second claim,
-      so a claim cannot expire while its request is still running.
+      so a claim can't expire while its request is still running.
     </li>
     <li><b>Enforce the plan's batch size.</b></li>
     <li>
       <b>Validate each entry on its own.</b> Good entries are accepted and bad ones are rejected and counted, so one
-      malformed line does not fail the whole batch.
+      malformed line doesn't sink the whole batch.
     </li>
     <li><b>Resolve which environment the logs belong to.</b></li>
     <li>
@@ -56,40 +62,54 @@ import LiveTailPanel from '../../components/LiveTailPanel.astro';
     </li>
     <li>
       <b>Stamp the arrival time and write to ClickHouse.</b> If the write fails, the cap reservation is released, so a
-      failed request does not count against the plan.
+      failed request doesn't count against the plan.
     </li>
     <li><b>Publish to live tail.</b> Anyone watching sees the lines arrive.</li>
   </ol>
 
   <h2>Where logs live</h2>
   <p>
-    Log events go to ClickHouse, a column store built for this kind of append-heavy, time-range workload. The table is
-    laid out around the question people actually ask: what did this project log in this window?
+    Log events live in ClickHouse, a column store built for exactly this kind of append-heavy, time-range work. I
+    laid the table out around the question people actually ask: what did this project log in this window?
   </p>
   <pre><code>ENGINE = MergeTree
 PARTITION BY toYYYYMM(ingested_at)
 ORDER BY (project_id, ingested_at, id)
 TTL toDateTime(expires_at)</code></pre>
   <p>
-    Partitions by month of arrival let a search skip every month outside its range. Sorting by project, then arrival
+    Partitioning by month of arrival lets a search skip every month outside its range. Sorting by project, then arrival
     time, turns a project's time-range search into a read of one narrow slice. Each event is stamped with an expiry
     from its plan's retention period when it arrives, and ClickHouse drops it after that, with no cleanup job.
   </p>
 
-  <h2>How it is tested</h2>
+  <h2>How it's tested</h2>
   <div class="figures">
     <p class="figure"><span class="figure__value">1,600+</span><span class="figure__label">Go tests in the API</span></p>
     <p class="figure"><span class="figure__value">1,300+</span><span class="figure__label">tests in the dashboard</span></p>
     <p class="figure"><span class="figure__value">172</span><span class="figure__label">tests in the SDK</span></p>
   </div>
   <p>
-    The API's integration tests run against real PostgreSQL and ClickHouse in containers, started by Testcontainers,
-    rather than against mocks that only agree with what the code already assumes.
+    The API's integration tests run against real PostgreSQL and ClickHouse in containers, started by Testcontainers.
+    A mock can only confirm what the code already assumes; a real database shows what actually happens.
   </p>
 
-  <h2>What is left before launch</h2>
-  <p class="placeholder">[What remains before NimTrace launches.]</p>
+  <h2>What's left before launch</h2>
+  <p>
+    The platform itself is built. The Go SDK is finished and close to its first release, and a Node SDK comes next.
+    I'm also adding OpenTelemetry support, so a service written in any language can send logs with only an endpoint
+    and an API key, without installing anything from NimTrace. After that, it's the final logistics of launching.
+  </p>
 
-  <h2>Screens</h2>
-  <div class="shot" role="img" aria-label="Screenshot placeholder">[Screenshot of the dashboard]</div>
+  <h2>A look at the dashboard</h2>
+  <figure class="shot">
+    <Image
+      src={logsShot}
+      widths={[720, 1440]}
+      sizes="(max-width: 760px) 100vw, 720px"
+      alt="NimTrace's logs page showing sample data grouped by message: a chart of the last 24 hours, counts by level, and repeated lines such as GET /healthz 200 and connection refused, with errors marked in red."
+    />
+    <figcaption>
+      The logs page with seeded sample data, grouped by message. <a href={logsShot.src}>View full size</a>
+    </figcaption>
+  </figure>
 </CaseStudy>

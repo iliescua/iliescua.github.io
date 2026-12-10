@@ -18,18 +18,18 @@ export const featured: Record<FeaturedWork['slug'], FeaturedWork> = {
   nimtrace: {
     slug: 'nimtrace',
     name: 'NimTrace',
-    meta: '2026, sole developer',
+    meta: '2025 to 2026, sole developer',
     summary:
-      'A multi-tenant log platform: a Go API, a React dashboard, and a Go SDK that ships logs from your services.',
+      "A log platform I'm building on my own. Services send their logs through a small Go library, a Go API stores and searches them, and a React dashboard lets you watch them arrive live.",
     tech: 'Go, React, TypeScript, PostgreSQL, ClickHouse, Redis',
     cta: 'Read the case study',
   },
   groundwork: {
     slug: 'groundwork',
     name: 'groundwork',
-    meta: '2026, author, public on GitHub',
+    meta: '2026, public on GitHub',
     summary:
-      'A Claude Code plugin that holds an AI coding assistant to my own standards: a design before any code, and evidence before anything is called done.',
+      'A plugin that teaches Claude Code how I like to work: talk through the design before writing code, and show that something works before calling it done.',
     tech: 'Claude Code skills and hooks, shell',
     cta: 'Read about groundwork',
   },
@@ -46,14 +46,14 @@ export const earlier: EarlierWork[] = [
   {
     name: 'Single-cycle processor',
     meta: '2019',
-    summary: 'A CPU designed from scratch in VHDL and verified against simulated waveforms in Quartus.',
+    summary: 'A CPU I designed from scratch in VHDL, then checked against simulated waveforms in Quartus.',
     href: 'https://github.com/iliescua/SingleCycleProcessor',
   },
   {
     name: 'Embedded code game',
     meta: '2019',
     summary:
-      'A code-matching game on a microcontroller board, driving its keypad, speaker, LCD, LEDs and rotary encoder.',
+      'A code-matching game for a microcontroller board that drives its keypad, speaker, LCD, LEDs and rotary encoder.',
     href: 'https://github.com/iliescua/EmbeddedCodeGame',
   },
 ];

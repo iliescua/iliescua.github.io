@@ -18,7 +18,7 @@ export const LEVELS = Array.from({ length: 14 }, (_, k) => ({ value: -3.25 + k *
 
 /**
  * Height at (x, y) and time t in seconds: overlapping slow sine waves, a ripple
- * centred right of the name, and a raised hill under the pointer.
+ * centered right of the name, and a raised hill under the pointer.
  */
 export function height(x: number, y: number, t: number, width: number, h: number, bump: Bump): number {
   const dx = x - bump.x;

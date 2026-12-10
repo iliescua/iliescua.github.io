@@ -1,6 +1,6 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import type { Layer } from '../data/layers';
-import { nextLayerIndex } from '../lib/layers';
+import { bandSides, nextLayerIndex, WAVE_HEIGHT, WAVE_WIDTH } from '../lib/layers';
 import { log } from '../lib/visit-log';
 
 interface Props {
@@ -10,6 +10,12 @@ interface Props {
 /** Band height and the gap above the first band, in px. The marker's position is derived from them. */
 const BAND = 76;
 const TOP_GAP = 14;
+
+/**
+ * Top of each band's wave box, in px from the band's top. The box sits above
+ * the band and reaches 1px into it, so no seam of page shows between them.
+ */
+const WAVE_TOP = 1 - WAVE_HEIGHT;
 
 /**
  * The stack drawn as rock strata, one band per layer. It is a radio group: one
@@ -52,6 +58,7 @@ export default function StackLayers({ layers }: Props) {
         <div role="radiogroup" aria-label="Layers of the stack" className="strata__bands" style={{ paddingTop: TOP_GAP }}>
           {layers.map((layer, i) => {
             const checked = i === selected;
+            const sides = bandSides(layer.wave, layers[i + 1]?.wave, BAND, WAVE_TOP);
             return (
               <button
                 key={layer.id}
@@ -63,11 +70,17 @@ export default function StackLayers({ layers }: Props) {
                 aria-checked={checked}
                 tabIndex={checked ? 0 : -1}
                 className={`band${i === last ? ' band--bedrock' : ''}${checked ? ' band--selected' : ''}`}
-                style={{
-                  height: BAND,
-                  background: `var(--s${i + 1})`,
-                  animationRange: `cover ${4 + i * 4}% cover ${14 + i * 4}%`,
-                }}
+                style={
+                  {
+                    height: BAND,
+                    background: `var(--s${i + 1})`,
+                    animationRange: `cover ${4 + i * 4}% cover ${14 + i * 4}%`,
+                    '--side-lt': `${sides.leftTop}px`,
+                    '--side-lb': `${sides.leftBottom}px`,
+                    '--side-rt': `${sides.rightTop}px`,
+                    '--side-rb': `${sides.rightBottom}px`,
+                  } as CSSProperties
+                }
                 onClick={() => select(i)}
                 onKeyDown={(event) => onKeyDown(event, i)}
               >
@@ -75,11 +88,15 @@ export default function StackLayers({ layers }: Props) {
                   className="band__wave"
                   aria-hidden="true"
                   width="100%"
-                  height="14"
-                  viewBox="0 0 1000 14"
+                  height={WAVE_HEIGHT}
+                  viewBox={`0 0 ${WAVE_WIDTH} ${WAVE_HEIGHT}`}
                   preserveAspectRatio="none"
+                  style={{ top: WAVE_TOP }}
                 >
-                  <path d={`${layer.wave} L1000 14 L0 14 Z`} style={{ fill: `var(--s${i + 1})` }} />
+                  <path
+                    d={`${layer.wave} L${WAVE_WIDTH} ${WAVE_HEIGHT} L0 ${WAVE_HEIGHT} Z`}
+                    style={{ fill: `var(--s${i + 1})` }}
+                  />
                   <path d={layer.wave} className="band__edge" vectorEffect="non-scaling-stroke" />
                 </svg>
                 <span className="band__name">{layer.name}</span>

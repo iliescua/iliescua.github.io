@@ -29,7 +29,7 @@ src/
 ├── data/             site details, projects and stack layers, as typed TypeScript
 ├── lib/              logic with no UI: contour maths, theme, visit log, keyboard model
 ├── scripts/          the browser script that feeds page and section events to the visit log
-└── styles/global.css theme colours and all styles
+└── styles/global.css theme colors and all styles
 public/               copied as-is to the site root (favicon, résumé)
 ```
 
@@ -46,8 +46,8 @@ public/               copied as-is to the site root (favicon, résumé)
 
 Text in square brackets and shown in pink is a placeholder still waiting for real content.
 
-Colours are defined once for both themes in `src/styles/global.css`, using `light-dark()`. Change a
-value there and it applies everywhere that colour is used.
+Colors are defined once for both themes in `src/styles/global.css`, using `light-dark()`. Change a
+value there and it applies everywhere that color is used.
 
 ## Deploying
 

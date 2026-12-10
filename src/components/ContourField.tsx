@@ -124,7 +124,7 @@ export default function ContourField() {
   return <canvas ref={canvasRef} className="contours" aria-hidden="true" />;
 }
 
-/** Line colours come from the theme tokens, which are registered as colours so they resolve here. */
+/** Line colors come from the theme tokens, which are registered as colors so they resolve here. */
 function readColors(element: Element) {
   const style = getComputedStyle(element);
   return {

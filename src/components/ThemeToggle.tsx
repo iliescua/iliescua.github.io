@@ -16,7 +16,7 @@ export default function ThemeToggle() {
     const origin =
       event.clientX || event.clientY
         ? { x: event.clientX, y: event.clientY }
-        : centreOf(event.currentTarget);
+        : centerOf(event.currentTarget);
     setTheme(next, origin);
     log('theme switched', `theme=${next}`);
   };
@@ -39,7 +39,7 @@ export default function ThemeToggle() {
   );
 }
 
-function centreOf(element: HTMLElement) {
+function centerOf(element: HTMLElement) {
   const rect = element.getBoundingClientRect();
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }

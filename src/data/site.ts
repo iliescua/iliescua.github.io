@@ -2,7 +2,7 @@ export const site = {
   name: 'Andrew Iliescu',
   title: 'Andrew Iliescu, software engineer',
   description:
-    'Andrew Iliescu is a senior software engineer who builds web apps and the APIs behind them, from the interface down to the hardware.',
+    'Andrew Iliescu is a software engineer who likes understanding a system all the way down, from the screen someone clicks on to the hardware it runs on.',
   email: 'iliescuandrew@gmail.com',
   github: 'https://github.com/iliescua',
   linkedin: 'https://www.linkedin.com/in/andrew-iliescu',

@@ -1,7 +1,9 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/archivo';
+import '@fontsource-variable/fraunces/opsz.css';
 import '../styles/global.css';
-import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -39,7 +41,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
 
-    <!-- The hero name is set in Archivo, so fetch it before the stylesheet asks. -->
+    <!-- Both faces are on screen at first paint, so fetch them before the stylesheet asks. -->
+    <link rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
 
     <!--
